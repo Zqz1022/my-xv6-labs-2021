@@ -21,7 +21,7 @@ int main(int argc, char **argv) {
 
         read(p1[0], buf1, sizeof(buf1));
         close(p1[0]);  // Close read end after reading
-        printf("%d: received %s\n", getpid(), buf1[0]);
+        printf("%d: received %s\n", getpid(), buf1);
 
         write(p2[1], "pong", 4); // Send "pong" back to parent
         close(p2[1]);
