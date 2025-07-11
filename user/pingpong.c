@@ -9,8 +9,9 @@ int main(int argc, char **argv) {
 
     pipe(p1);
     pipe(p2);
+    pid = fork();
 
-    if(pid = fork() < 0) {
+    if(pid < 0) {
         fprintf(2, "Fork failed\n");
         exit(1);
     }
