@@ -13,7 +13,7 @@
 
 int main(int argc, char **argv){
     char buf, arg[MAX_ARG_LEN], *args[MAXARG];
-    int pid, n, buf_index;
+    int pid, n, buf_index = 0;
 
     if(argc < 2){
         fprintf(stderr, "Usage: xargs <command>\n");
