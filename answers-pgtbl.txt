@@ -1,1 +1,1 @@
-No.
+Other xv6 system calls that could be made faster using a shared page include getpid, uptime, and sysinfo. These system calls only return information and do not modify any state. By storing their results in a shared page, user programs can read the data directly without making a system call, which reduces the overhead and improves performance. This approach works best for read-only or frequently accessed information that does not require strict consistency.
