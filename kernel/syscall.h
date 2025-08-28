@@ -21,3 +21,4 @@
 #define SYS_mkdir  20
 #define SYS_close  21
 #define SYS_trace  22 // this line is lab 2.1 added
+#define SYS_sysinfo 23 // this line is lab 2.2 added

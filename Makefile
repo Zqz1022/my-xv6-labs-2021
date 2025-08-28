@@ -177,6 +177,7 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 
 # labs:
 # util $U/_find	$U/_pingpong $U/_primes	$U/_sleep $U/_xargs
+# syscall $U/_trace $U/_sysinfotest
 .PRECIOUS: %.o
 
 UPROGS=\
@@ -192,11 +193,12 @@ UPROGS=\
 	$U/_rm\
 	$U/_sh\
 	$U/_stressfs\
-	$U/_trace\
 	$U/_usertests\
 	$U/_grind\
 	$U/_wc\
 	$U/_zombie\
+	$U/_trace\
+	$U/_sysinfotest\
 
 
 

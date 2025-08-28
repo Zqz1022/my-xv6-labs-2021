@@ -24,6 +24,8 @@ char* sbrk(int);
 int sleep(int);
 int uptime(void);
 int trace(int); // this line is lab 2.1 added
+struct sysinfo; // this line is lab 2.2 added
+int sysinfo(struct sysinfo *); // this line is lab 2.2 added
 
 // ulib.c
 int stat(const char*, struct stat*);
