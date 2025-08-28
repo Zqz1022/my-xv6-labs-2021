@@ -21,6 +21,8 @@ char* fmtname(char* path){
 void find(char* path, const char* filename){
     char buf[512], *p;
     int fd;
+    struct stat st;
+    struct dirent de;
 
     if((fd = open(path, O_RDONLY)) < 0){
         fprintf(stderr, "find: cannot open %s\n", path);
@@ -47,7 +49,7 @@ void find(char* path, const char* filename){
         p = buf + strlen(buf);
         *p++ = '/';
         while(read(fd, &de, sizeof(de)) == sizeof(de)){
-            if(de.inum == 0 || strncmp(de.name, ".") == 0 || strncmp(de.name, "..") == 0)
+            if(de.inum == 0 || strcmp(de.name, ".") == 0 || strcmp(de.name, "..") == 0)
                 continue;
             memmove(p, de.name, DIRSIZ);
             p[DIRSIZ] = 0;
