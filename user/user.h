@@ -23,6 +23,7 @@ int getpid(void);
 char* sbrk(int);
 int sleep(int);
 int uptime(void);
+int trace(int); // this line is lab 2.1 added
 
 // ulib.c
 int stat(const char*, struct stat*);

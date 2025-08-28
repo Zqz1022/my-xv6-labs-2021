@@ -174,6 +174,9 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 # that disk image changes after first build are persistent until clean.  More
 # details:
 # http://www.gnu.org/software/make/manual/html_node/Chained-Rules.html
+
+# labs:
+# util $U/_find	$U/_pingpong $U/_primes	$U/_sleep $U/_xargs
 .PRECIOUS: %.o
 
 UPROGS=\
@@ -189,6 +192,7 @@ UPROGS=\
 	$U/_rm\
 	$U/_sh\
 	$U/_stressfs\
+	$U/_trace\
 	$U/_usertests\
 	$U/_grind\
 	$U/_wc\
