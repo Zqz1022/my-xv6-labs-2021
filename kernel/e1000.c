@@ -103,26 +103,25 @@ e1000_transmit(struct mbuf *m)
   // a pointer so that it can be freed after sending.
   //
   acquire(&e1000_lock);
-  uint64 tdt = regs[E1000_TDT];
-  uint64 index = tdt % TX_RING_SIZE;
-  struct tx_desc send_desc = tx_ring[index];
-  if(!(send_desc.status & E1000_TXD_STAT_DD)) {
+  uint32 idx = regs[E1000_TDT];
+
+  if (!(tx_ring[idx].status & E1000_TXD_STAT_DD)){
+    printf("buffer overflow");
     release(&e1000_lock);
     return -1;
+  }else if(tx_mbufs[idx] != 0){
+    mbuffree(tx_mbufs[idx]);
   }
-  if(tx_mbufs[index] != 0){
-    mbuffree(tx_mbufs[index]);
-  }
-  tx_mbufs[index] = m;
-  tx_ring[index].addr = (uint64)tx_mbufs[index]->head;
-  tx_ring[index].length = (uint16)tx_mbufs[index]->len;
-  tx_ring[index].cmd = E1000_TXD_CMD_RS | E1000_TXD_CMD_EOP;
-  tx_ring[index].status = 0;
 
-  tdt = (tdt + 1) % TX_RING_SIZE;
-  regs[E1000_TDT] = tdt;
-  __sync_synchronize();
+  tx_ring[idx].addr = (uint64)m->head;
+  tx_ring[idx].length = (uint16)m->len;
+  tx_ring[idx].cmd = E1000_TXD_CMD_EOP | E1000_TXD_CMD_RS;
+
+  tx_mbufs[idx] = m;
+  regs[E1000_TDT] = (idx+1)%TX_RING_SIZE;
+
   release(&e1000_lock);
+
   return 0;
 }
 
@@ -135,23 +134,23 @@ e1000_recv(void)
   // Check for packets that have arrived from the e1000
   // Create and deliver an mbuf for each packet (using net_rx()).
   //
-  uint64 rdt = regs[E1000_RDT];
-  uint64 index = (rdt + 1) % RX_RING_SIZE;
-  if(!(rx_ring[index].status & E1000_RXD_STAT_DD)){
-    return;
-  }
-  while(rx_ring[index].status & E1000_RXD_STAT_DD){
-    struct mbuf* buf = rx_mbufs[index];
-    mbufput(buf, rx_ring[index].length);
-    rx_mbufs[index] = mbufalloc(0);
-    rx_ring[index].addr = (uint64)rx_mbufs[index]->head;
-    rx_ring[index].status = 0;
-    rdt = index;
-    regs[E1000_RDT] = rdt;
-    __sync_synchronize();
+  uint32 idx = (regs[E1000_RDT]+1)%RX_RING_SIZE;
+
+  while(rx_ring[idx].status&E1000_RXD_STAT_DD){
+
+    acquire(&e1000_lock);
+    struct mbuf *m;
+    m = mbufalloc(0);
+    m->len = rx_ring[idx].length;
+    memmove(m->head,(char*)rx_ring[idx].addr,m->len);
+
+    rx_ring[idx].status = 0;
+
     release(&e1000_lock);
-    net_rx(buf);
-    index = (regs[E1000_RDT] + 1) % RX_RING_SIZE;
+    net_rx(m);
+
+    regs[E1000_RDT] = idx;
+    idx = (regs[E1000_RDT]+1)%RX_RING_SIZE;
   }
 }
 
