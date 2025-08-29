@@ -323,6 +323,14 @@ r_ra()
   return x;
 }
 
+static inline uint64
+r_fp()
+{ // lab 4.2
+  uint64 x;
+  asm volatile("mv %0, s0" : "=r" (x) );
+  return x;
+}
+
 // flush the TLB.
 static inline void
 sfence_vma()
