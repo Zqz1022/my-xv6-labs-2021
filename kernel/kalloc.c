@@ -23,13 +23,15 @@ struct {
   struct run *freelist;
 } kmem[NCPU]; //lab 8.1 changed
 
+#define MAX_NUM_PAGES 100
+
 void
 kinit()
 {
-  char buf[10];
+  char name[10];
   for (int i = 0; i < NCPU; i++){
-    snprintf(buf, 10, "kmem_CPU%d", i);
-    initlock(&kmem[i].lock, buf);
+    snprintf(name, 10, "kmem-%d", i);
+    initlock(&kmem[i].lock, name);
   }
   freerange(end, (void*)PHYSTOP);
 }
@@ -61,13 +63,76 @@ kfree(void *pa)
   r = (struct run*)pa;
 
   push_off(); // lab 8.1 changed
-  int cpu = cpuid();
+  int id = cpuid();
   pop_off();
-  acquire(&kmem[cpu].lock);
-  r->next = kmem[cpu].freelist;
-  kmem[cpu].freelist = r;
-  release(&kmem[cpu].lock);
+  acquire(&kmem[id].lock);
+  r->next = kmem[id].freelist;
+  kmem[id].freelist = r;
+  release(&kmem[id].lock);
 }
+
+// void *
+// findfree(int id)
+// {
+//   for(int i=0;i<NCPU;i++)
+//   {
+//     if(i==id)
+//     {
+//       continue;
+//     }
+//     if(holding(&kmem[i].lock))
+//     {
+//       continue;
+//     }
+//     acquire(&kmem[i].lock);
+//     struct run *r=kmem[i].freelist;
+//     if(r)
+//     {
+//       kmem[i].freelist = r->next;
+//       release(&kmem[i].lock);
+//       return (void*)r;
+//     }
+//     release(&kmem[i].lock);
+//   }
+//   return 0;
+// }
+
+void * get_others_pages(int cpu){
+  int count = 0;
+  struct run *start = 0;
+  struct run *end = 0;
+  for(int i = 0; i < NCPU; i++){
+    if(i == cpu)
+      continue;
+    
+    acquire(&kmem[i].lock);
+    
+    start = kmem[i].freelist;
+    end = kmem[i].freelist;
+    if(!start){
+      release(&kmem[i].lock);
+      continue;
+    }
+    while(end && count < MAX_NUM_PAGES){
+      end = end->next;
+      count++;
+    }
+    if(end){ 
+      kmem[i].freelist = end->next;
+      end->next = 0;
+    }
+    else kmem[i].freelist = 0;
+    release(&kmem[i].lock);
+
+    acquire(&kmem[cpu].lock);
+    kmem[cpu].freelist = start->next;
+    release(&kmem[cpu].lock);
+    break;
+    
+  }
+  return (void*) start;
+}
+
 
 // Allocate one 4096-byte page of physical memory.
 // Returns a pointer that the kernel can use.
@@ -76,45 +141,17 @@ void *
 kalloc(void)
 {
   struct run *r;
-
-  push_off(); // lab 8.1 changed
-  int cpu = cpuid();
+  push_off();
+  int id = cpuid();
   pop_off();
+  acquire(&kmem[id].lock);
+  r = kmem[id].freelist;
 
-  acquire(&kmem[cpu].lock);
-  r = kmem[cpu].freelist;
   if(r)
-    kmem[cpu].freelist = r->next;
-  else{ // added
-    struct run* tmp;
-    for (int i = 0; i < NCPU; ++i)
-    {
-      if (i == cpu) continue;
-      acquire(&kmem[i].lock);
-      tmp = kmem[i].freelist;
-      if (tmp == 0) {
-        release(&kmem[i].lock);
-        continue;
-      } else {
-        for (int j = 0; j < 1024; j++) {
-          // steal 1024 pages
-          if (tmp->next)
-            tmp = tmp->next;
-          else
-            break;
-        }
-        kmem[cpu].freelist = kmem[i].freelist;
-        kmem[i].freelist = tmp->next;
-        tmp->next = 0;
-        release(&kmem[i].lock);
-        break;
-      }
-    }
-    r = kmem[cpu].freelist;
-    if (r)
-      kmem[cpu].freelist = r->next;
-  }
-  release(&kmem[cpu].lock);
+    kmem[id].freelist = r->next;
+  release(&kmem[id].lock);
+  if(r == 0)
+    r = get_others_pages(id);
 
   if(r)
     memset((char*)r, 5, PGSIZE); // fill with junk
