@@ -105,4 +105,43 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+
+  int ticks;                   // lab 4.3
+  int ticks_cnt;               // lab 4.3
+  uint64 handler;              // lab 4.3
+  uint64 ticks_epc;            // lab 4.3
+
+  int handler_executing;       // lab 4.3
+
+  uint64 ticks_ra;
+  uint64 ticks_sp;
+  uint64 ticks_gp;
+  uint64 ticks_tp;
+  uint64 ticks_t0;
+  uint64 ticks_t1;
+  uint64 ticks_t2;
+  uint64 ticks_s0;
+  uint64 ticks_s1;
+  uint64 ticks_a0;
+  uint64 ticks_a1;
+  uint64 ticks_a2;
+  uint64 ticks_a3;
+  uint64 ticks_a4;
+  uint64 ticks_a5;
+  uint64 ticks_a6;
+  uint64 ticks_a7;
+  uint64 ticks_s2;
+  uint64 ticks_s3;
+  uint64 ticks_s4;
+  uint64 ticks_s5;
+  uint64 ticks_s6;
+  uint64 ticks_s7;
+  uint64 ticks_s8;
+  uint64 ticks_s9;
+  uint64 ticks_s10;
+  uint64 ticks_s11;
+  uint64 ticks_t3;
+  uint64 ticks_t4;
+  uint64 ticks_t5;
+  uint64 ticks_t6;
 };

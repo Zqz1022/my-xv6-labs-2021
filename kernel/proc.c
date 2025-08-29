@@ -141,6 +141,9 @@ found:
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
 
+  p->ticks = 0; // lab 4.3
+  p->handler_executing = 0; // lab 4.3
+
   return p;
 }
 
