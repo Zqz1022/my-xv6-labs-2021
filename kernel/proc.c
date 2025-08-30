@@ -135,6 +135,10 @@ found:
     return 0;
   }
 
+  for (int i = 0; i < MAXVMA; i++) { // lab 10.1
+    p->vma_table[i].mapped = 0;
+  }
+
   // Set up new context to start executing at forkret,
   // which returns to user space.
   memset(&p->context, 0, sizeof(p->context));
@@ -301,6 +305,13 @@ fork(void)
       np->ofile[i] = filedup(p->ofile[i]);
   np->cwd = idup(p->cwd);
 
+  for(int i = 0; i < MAXVMA; i++){ // lab 10.1
+    if(p->vma_table[i].mapped){
+      memmove(&np->vma_table[i], &p->vma_table[i], sizeof(struct vma));
+      filedup(np->vma_table[i].f);
+    }
+  }
+
   safestrcpy(np->name, p->name, sizeof(p->name));
 
   pid = np->pid;
@@ -350,6 +361,18 @@ exit(int status)
       struct file *f = p->ofile[fd];
       fileclose(f);
       p->ofile[fd] = 0;
+    }
+  }
+
+  struct vma *pvma; // lab 10.1
+  for(int i = 0; i < MAXVMA; i++){
+  pvma = &p->vma_table[i];
+    if(pvma->mapped){
+    //uvmunmap(p->pagetable, pvma->addr, pvma->len / PGSIZE, 0);
+      //memset(pvma, 0, sizeof(struct vma));
+    if(munmap(pvma->addr, pvma->len) < 0){
+        panic("exit munmap");
+      }
     }
   }
 
