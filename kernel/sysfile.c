@@ -542,7 +542,9 @@ munmap(uint64 addr, int len){ // lab 10.1
   if((pvma->flags == MAP_SHARED) && pvma->f->writable){
   //steal from filewrite()
     while(addr < end){
-       int size = min(end-addr, PGSIZE);
+       //int size = min(end-addr, PGSIZE);
+       int size = end-addr;
+       if(size > PGSIZE) size = PGSIZE;
        begin_op();
        ilock(pvma->f->ip);
        if(writei(pvma->f->ip, 1, addr, addr - pvma->addr, size) != size){
@@ -565,7 +567,7 @@ munmap(uint64 addr, int len){ // lab 10.1
   }
 
   if(pvma->len == 0 && pvma->mapped == 1){
-    fileundup(pvma->f);
+    filedup(pvma->f);
     pvma->mapped = 0;
   }
   return 0;

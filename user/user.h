@@ -24,6 +24,7 @@ char* sbrk(int);
 int sleep(int);
 int uptime(void);
 void* mmap(void*, int, int, int, int, int); // lab 10.1
+int munmap(void *, int); // lab 10.1
 
 // ulib.c
 int stat(const char*, struct stat*);

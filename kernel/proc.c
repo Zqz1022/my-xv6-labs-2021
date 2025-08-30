@@ -368,11 +368,11 @@ exit(int status)
   for(int i = 0; i < MAXVMA; i++){
   pvma = &p->vma_table[i];
     if(pvma->mapped){
-    //uvmunmap(p->pagetable, pvma->addr, pvma->len / PGSIZE, 0);
-      //memset(pvma, 0, sizeof(struct vma));
-    if(munmap(pvma->addr, pvma->len) < 0){
-        panic("exit munmap");
-      }
+      uvmunmap(p->pagetable, pvma->addr, pvma->len / PGSIZE, 0);
+      memset(pvma, 0, sizeof(struct vma));
+      //if(munmap(pvma->addr, pvma->len) < 0){
+      //  panic("exit munmap");
+      //}
     }
   }
 
